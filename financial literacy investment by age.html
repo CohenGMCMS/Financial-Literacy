@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starting Age Wealth Comparison — Age 18 vs. 25 vs. 35</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --grid: #e2e8f0;
+      --axis: #94a3b8;
+      --chart-1: #0d9488;
+      --chart-1-soft: rgba(13, 148, 136, 0.14);
+      --chart-1-fade: rgba(13, 148, 136, 0.01);
+      --chart-2: #2563eb;
+      --chart-3: #d97706;
+      --positive: #0f766e;
+      --positive-bg: #f0fdfa;
+      --positive-border: #99f6e4;
+      --accent: #0f172a;
+      --accent-text: #ffffff;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.05);
+      --tooltip-bg: rgba(15, 23, 42, 0.96);
+      --tooltip-text: #f8fafc;
+      --tooltip-muted: #cbd5e1;
+      --track-bg: #e2e8f0;
+      --thumb-bg: #ffffff;
+      --thumb-border: #0d9488;
+      --focus-ring: rgba(13, 148, 136, 0.35);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-subtle: #182235;
+      --border: #243044;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --grid: #1e293b;
+      --axis: #475569;
+      --chart-1: #2dd4bf;
+      --chart-1-soft: rgba(45, 212, 191, 0.18);
+      --chart-1-fade: rgba(45, 212, 191, 0.01);
+      --chart-2: #60a5fa;
+      --chart-3: #fbbf24;
+      --positive: #5eead4;
+      --positive-bg: rgba(13, 148, 136, 0.14);
+      --positive-border: rgba(45, 212, 191, 0.3);
+      --accent: #f1f5f9;
+      --accent-text: #0f172a;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.25);
+      --tooltip-bg: rgba(15, 23, 42, 0.97);
+      --tooltip-text: #f8fafc;
+      --tooltip-muted: #94a3b8;
+      --track-bg: #263348;
+      --thumb-bg: #111827;
+      --thumb-border: #2dd4bf;
+      --focus-ring: rgba(45, 212, 191, 0.4);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 28px auto;
+      padding: 0 18px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px 26px;
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 1.42rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 4px;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn.primary:hover {
+      opacity: 0.92;
+    }
+
+    .btn.preset {
+      padding: 5px 10px;
+      font-size: 0.77rem;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    .btn.preset.active {
+      background: var(--positive-bg);
+      border-color: var(--chart-1);
+      color: var(--positive);
+      font-weight: 600;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .kpi-card.s1::before { background: var(--chart-1); }
+    .kpi-card.s2::before { background: var(--chart-2); }
+    .kpi-card.s3::before { background: var(--chart-3); }
+    .kpi-card.dimmed { opacity: 0.45; }
+
+    .kpi-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .kpi-badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-value {
+      font-size: 1.48rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+
+    .kpi-card.s1 .kpi-value { color: var(--positive); }
+
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+    }
+
+    .insight-strip {
+      background: var(--positive-bg);
+      border: 1px solid var(--positive-border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 0.83rem;
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .insight-strip strong {
+      color: var(--positive);
+    }
+
+    /* Legend & Chart */
+    .chart-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      transition: opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .legend-item:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .legend-item.hidden-series {
+      opacity: 0.42;
+      text-decoration: line-through;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      user-select: none;
+      touch-action: pan-y;
+      margin-bottom: 18px;
+    }
+
+    svg#chart {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .tooltip {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      background: var(--tooltip-bg);
+      color: var(--tooltip-text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      min-width: 220px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translate(-9999px, -9999px);
+      transition: opacity 0.12s ease;
+      z-index: 20;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+    }
+
+    .tooltip-header {
+      font-weight: 700;
+      font-size: 0.82rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tooltip-header span {
+      color: var(--tooltip-muted);
+      font-weight: 500;
+    }
+
+    .tooltip-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 7px;
+      padding: 3px 0;
+    }
+
+    .tooltip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .tooltip-val {
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .tooltip-meta {
+      grid-column: 2 / -1;
+      font-size: 0.7rem;
+      color: var(--tooltip-muted);
+      margin-top: -2px;
+      margin-bottom: 2px;
+    }
+
+    /* Controls / Sliders */
+    .controls-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .controls-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .controls-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .slider-label-row label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .slider-value {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--track-bg);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--thumb-bg);
+      border: 2.5px solid var(--thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(1.14);
+    }
+
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      box-shadow: 0 0 0 4px var(--focus-ring);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--thumb-bg);
+      border: 2.5px solid var(--thumb-border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
+      cursor: grab;
+      transition: transform 0.1s ease;
+    }
+
+    .slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Footer & Table */
+    .footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .footer-note {
+      flex: 1 1 320px;
+      line-height: 1.45;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .table-section {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: none;
+    }
+
+    .table-section.open {
+      display: block;
+    }
+
+    .table-scroll {
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-weight: 700;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+      z-index: 2;
+    }
+
+    thead th:first-child, tbody td:first-child,
+    thead th:nth-child(2), tbody td:nth-child(2) {
+      text-align: left;
+    }
+
+    tbody td {
+      padding: 7px 11px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-subtle);
+    }
+
+    tbody tr:last-child td {
+      font-weight: 700;
+      color: var(--text);
+      background: var(--surface-subtle);
+      border-bottom: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--tooltip-bg);
+      color: var(--tooltip-text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 780px) {
+      .container {
+        margin: 12px auto;
+        padding: 0 10px 28px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .kpi-grid,
+      .sliders-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-value {
+        font-size: 1.32rem;
+      }
+      .tooltip {
+        min-width: 195px;
+      }
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .container { margin: 0; max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 12px; }
+      .header-actions, .presets, .footer-actions { display: none !important; }
+      .table-section.open .table-scroll { max-height: none; overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <main class="card">
+      <header class="header">
+        <div>
+          <h1>Starting Age Wealth Comparison (Age 18 vs. 25 vs. 35)</h1>
+          <p>Monthly compounding with reinvested dividends — adjust the sliders to compare the power of starting early.</p>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn" id="themeToggle" aria-label="Toggle color theme">Dark Mode</button>
+          <button type="button" class="btn" id="copyLinkBtn" title="Copy URL with current slider values">Copy Link</button>
+          <button type="button" class="btn primary" id="downloadCsvBtn">Download CSV</button>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="Ending balance comparison">
+        <div class="kpi-card s1" id="kpi1">
+          <div class="kpi-label">
+            <span>Start at Age 18</span>
+            <span class="kpi-badge" id="badge1">22.7×</span>
+          </div>
+          <div class="kpi-value" id="val1">$1,281,919.73</div>
+          <div class="kpi-sub" id="sub1">Contributed: $56,400 · Growth: $1,225,520 (95.6%)</div>
+        </div>
+        <div class="kpi-card s2" id="kpi2">
+          <div class="kpi-label">
+            <span>Start at Age 25</span>
+            <span class="kpi-badge" id="badge2">13.2×</span>
+          </div>
+          <div class="kpi-value" id="val2">$632,407.96</div>
+          <div class="kpi-sub" id="sub2">Contributed: $48,000 · Growth: $584,408 (92.4%)</div>
+        </div>
+        <div class="kpi-card s3" id="kpi3">
+          <div class="kpi-label">
+            <span>Start at Age 35</span>
+            <span class="kpi-badge" id="badge3">6.3×</span>
+          </div>
+          <div class="kpi-value" id="val3">$226,048.79</div>
+          <div class="kpi-sub" id="sub3">Contributed: $36,000 · Growth: $190,049 (84.1%)</div>
+        </div>
+      </section>
+
+      <div class="insight-strip" id="insightStrip"></div>
+
+      <div class="chart-toolbar">
+        <div class="legend" role="group" aria-label="Toggle data series">
+          <button type="button" class="legend-item" data-series="s1" aria-pressed="true">
+            <span class="legend-dot" style="background: var(--chart-1)"></span>
+            Start at Age 18
+          </button>
+          <button type="button" class="legend-item" data-series="s2" aria-pressed="true">
+            <span class="legend-dot" style="background: var(--chart-2)"></span>
+            Start at Age 25
+          </button>
+          <button type="button" class="legend-item" data-series="s3" aria-pressed="true">
+            <span class="legend-dot" style="background: var(--chart-3)"></span>
+            Start at Age 35
+          </button>
+        </div>
+        <div class="presets" role="group" aria-label="Quick return rate presets">
+          <button type="button" class="btn preset" data-rate="10">10% Nominal</button>
+          <button type="button" class="btn preset" data-rate="7">7% Real (Inflation-Adj.)</button>
+          <button type="button" class="btn preset" data-rate="5">5% Conservative</button>
+        </div>
+      </div>
+
+      <div class="chart-wrapper" id="chartWrapper">
+        <svg id="chart" role="img" aria-label="Line chart comparing portfolio growth starting at age 18, age 25, and age 35"></svg>
+        <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+      </div>
+
+      <section class="controls-box" aria-label="Adjust assumptions">
+        <div class="controls-header">
+          <span class="controls-title">Adjust assumptions</span>
+          <button type="button" class="btn" id="resetBtn" style="padding: 4px 10px; font-size: 0.76rem;">Reset defaults</button>
+        </div>
+        <div class="sliders-grid">
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="monthlySlider">Monthly contribution</label>
+              <span class="slider-value" id="monthlyVal">$100</span>
+            </div>
+            <input type="range" id="monthlySlider" min="25" max="2000" step="25" value="100" />
+            <div class="slider-bounds"><span>$25</span><span>$2,000</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="rateSlider">Annual return (%)</label>
+              <span class="slider-value" id="rateVal">10.0%</span>
+            </div>
+            <input type="range" id="rateSlider" min="0" max="15" step="0.5" value="10" />
+            <div class="slider-bounds"><span>0%</span><span>15%</span></div>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <label for="yearsSlider">Years from age 18</label>
+              <span class="slider-value" id="yearsVal">47 yrs (Age 65)</span>
+            </div>
+            <input type="range" id="yearsSlider" min="20" max="50" step="1" value="47" />
+            <div class="slider-bounds"><span>20 yrs (Age 38)</span><span>50 yrs (Age 68)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer-bar">
+        <div class="footer-note">
+          Assumes end-of-month contributions compounded monthly with dividends reinvested (Year 0 = Age 18, Year 47 = Age 65). Slide <strong>Annual return (%)</strong> to <strong>7%</strong> for an inflation-adjusted view in today&rsquo;s purchasing power. Zero external dependencies — works offline in any modern browser.
+        </div>
+        <div class="footer-actions">
+          <button type="button" class="btn" id="toggleTableBtn" aria-expanded="false">Show Yearly Table</button>
+          <button type="button" class="btn" id="printBtn">Print / PDF</button>
+        </div>
+      </footer>
+
+      <section class="table-section" id="tableSection" aria-label="Year-by-year data table">
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Age</th>
+                <th>Year</th>
+                <th>Age 18 Contrib.</th>
+                <th>Age 18 Balance</th>
+                <th>Age 25 Contrib.</th>
+                <th>Age 25 Balance</th>
+                <th>Age 35 Contrib.</th>
+                <th>Age 35 Balance</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const DEFAULTS = { monthly: 100, rate: 10, years: 47 };
+      const SERIES = [
+        { key: "s1", label: "Start at Age 18", startOffset: 0, colorVar: "--chart-1" },
+        { key: "s2", label: "Start at Age 25", startOffset: 7, colorVar: "--chart-2" },
+        { key: "s3", label: "Start at Age 35", startOffset: 17, colorVar: "--chart-3" }
+      ];
+
+      const state = {
+        monthly: DEFAULTS.monthly,
+        rate: DEFAULTS.rate,
+        years: DEFAULTS.years,
+        visible: { s1: true, s2: true, s3: true },
+        hoverYear: null
+      };
+
+      // Load state from URL hash if present (e.g., #m=250&r=7&y=47)
+      function loadHashParams() {
+        const hash = window.location.hash.replace(/^#/, "");
+        if (!hash) return;
+        const params = new URLSearchParams(hash);
+        const m = Number(params.get("m"));
+        const r = Number(params.get("r"));
+        const y = Number(params.get("y"));
+        if (!Number.isNaN(m) && m >= 25 && m <= 2000) state.monthly = Math.round(m / 25) * 25;
+        if (!Number.isNaN(r) && r >= 0 && r <= 15) state.rate = Math.round(r * 2) / 2;
+        if (!Number.isNaN(y) && y >= 20 && y <= 50) state.years = Math.round(y);
+      }
+
+      // Check system dark mode preference
+      if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+
+      const els = {
+        monthlySlider: document.getElementById("monthlySlider"),
+        rateSlider: document.getElementById("rateSlider"),
+        yearsSlider: document.getElementById("yearsSlider"),
+        monthlyVal: document.getElementById("monthlyVal"),
+        rateVal: document.getElementById("rateVal"),
+        yearsVal: document.getElementById("yearsVal"),
+        insightStrip: document.getElementById("insightStrip"),
+        chartWrapper: document.getElementById("chartWrapper"),
+        svg: document.getElementById("chart"),
+        tooltip: document.getElementById("tooltip"),
+        resetBtn: document.getElementById("resetBtn"),
+        themeToggle: document.getElementById("themeToggle"),
+        copyLinkBtn: document.getElementById("copyLinkBtn"),
+        downloadCsvBtn: document.getElementById("downloadCsvBtn"),
+        toggleTableBtn: document.getElementById("toggleTableBtn"),
+        tableSection: document.getElementById("tableSection"),
+        tableBody: document.getElementById("tableBody"),
+        printBtn: document.getElementById("printBtn"),
+        toast: document.getElementById("toast"),
+        legendBtns: Array.from(document.querySelectorAll(".legend-item")),
+        presetBtns: Array.from(document.querySelectorAll(".btn.preset"))
+      };
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      let toastTimer = null;
+      let latestData = [];
+      let latestLayout = null;
+      let lastWrapperWidth = 0;
+
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2300);
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function fv(monthly, annualRatePct, yearsInvested) {
+        if (yearsInvested <= 0) return 0;
+        const r = annualRatePct / 100 / 12;
+        if (r === 0) return monthly * 12 * yearsInvested;
+        return monthly * ((Math.pow(1 + r, yearsInvested * 12) - 1) / r);
+      }
+
+      function computeDataset() {
+        const rows = [];
+        for (let t = 0; t <= state.years; t++) {
+          const row = { year: t, age: 18 + t };
+          for (const s of SERIES) {
+            const yrs = Math.max(0, t - s.startOffset);
+            const contrib = state.monthly * 12 * yrs;
+            const balance = fv(state.monthly, state.rate, yrs);
+            row[s.key] = balance;
+            row[s.key + "_contrib"] = contrib;
+            row[s.key + "_growth"] = Math.max(0, balance - contrib);
+          }
+          rows.push(row);
+        }
+        return rows;
+      }
+
+      const fmtFull = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const fmtWhole = new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0
+      });
+
+      function fmtCompact(val) {
+        if (val === 0) return "$0";
+        if (val >= 1e6) {
+          const m = val / 1e6;
+          return "$" + (m >= 10 ? m.toFixed(1) : m.toFixed(2)).replace(/\.?0+$/, "") + "M";
+        }
+        if (val >= 1e3) {
+          const k = val / 1e3;
+          return "$" + (k % 1 === 0 ? k.toFixed(0) : k.toFixed(1).replace(/\.0$/, "")) + "k";
+        }
+        return "$" + Math.round(val);
+      }
+
+      function niceCeiling(maxVal) {
+        if (maxVal <= 0) return { max: 1000, step: 250 };
+        const rawStep = maxVal / 5;
+        const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+        const norm = rawStep / mag;
+        let step;
+        if (norm <= 1) step = 1 * mag;
+        else if (norm <= 2) step = 2 * mag;
+        else if (norm <= 2.5) step = 2.5 * mag;
+        else if (norm <= 5) step = 5 * mag;
+        else step = 10 * mag;
+        const ceiling = Math.ceil(maxVal / step) * step;
+        return { max: ceiling, step };
+      }
+
+      function updateSliderTrack(input) {
+        const min = Number(input.min);
+        const max = Number(input.max);
+        const val = Number(input.value);
+        const pct = ((val - min) / (max - min)) * 100;
+        const fill = cssVar("--chart-1");
+        const track = cssVar("--track-bg");
+        input.style.background = `linear-gradient(to right, ${fill} 0%, ${fill} ${pct}%, ${track} ${pct}%, ${track} 100%)`;
+      }
+
+      function svgEl(tag, attrs = {}) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        return node;
+      }
+
+      function updateKPIs(last) {
+        const endAge = 18 + state.years;
+        SERIES.forEach((s, idx) => {
+          const i = idx + 1;
+          const bal = last[s.key];
+          const contrib = last[s.key + "_contrib"];
+          const growth = last[s.key + "_growth"];
+          const mult = contrib > 0 ? bal / contrib : 0;
+          const pctGrowth = bal > 0 ? (growth / bal) * 100 : 0;
+
+          document.getElementById("val" + i).textContent = fmtFull.format(bal);
+          document.getElementById("badge" + i).textContent = contrib > 0 ? mult.toFixed(1) + "×" : "—";
+          document.getElementById("sub" + i).textContent =
+            `Contributed: ${fmtWhole.format(contrib)} · Growth: ${fmtWhole.format(growth)} (${pctGrowth.toFixed(1)}%)`;
+          document.getElementById("kpi" + i).classList.toggle("dimmed", !state.visible[s.key]);
+        });
+
+        const diffVs25 = last.s1 - last.s2;
+        const extraContrib25 = last.s1_contrib - last.s2_contrib;
+        const diffVs35 = last.s1 - last.s3;
+        const extraContrib35 = last.s1_contrib - last.s3_contrib;
+        const ratio35 = last.s3 > 0 ? (last.s1 / last.s3).toFixed(1) + "×" : "—";
+
+        els.insightStrip.innerHTML =
+          `By <strong>age ${endAge}</strong>, starting at 18 builds <strong>${fmtWhole.format(diffVs25)} more</strong> than starting at 25 ` +
+          `(for just ${fmtWhole.format(extraContrib25)} extra contributed)` +
+          ` and <strong>${fmtWhole.format(diffVs35)} more</strong> (${ratio35}) than starting at 35 ` +
+          `(${fmtWhole.format(extraContrib35)} extra contributed).`;
+      }
+
+      function renderChart(data) {
+        const width = Math.max(320, Math.round(els.chartWrapper.clientWidth || 920));
+        if (typeof lastWrapperWidth === "number") lastWrapperWidth = width;
+        const isNarrow = width < 520;
+        const height = isNarrow ? 290 : 350;
+        const margin = {
+          top: 22,
+          right: isNarrow ? 16 : 24,
+          bottom: 42,
+          left: isNarrow ? 58 : 72
+        };
+        const plotW = width - margin.left - margin.right;
+        const plotH = height - margin.top - margin.bottom;
+
+        let maxVal = 0;
+        let anyVisible = false;
+        for (const s of SERIES) {
+          if (!state.visible[s.key]) continue;
+          anyVisible = true;
+          const v = data[data.length - 1][s.key];
+          if (v > maxVal) maxVal = v;
+        }
+        if (!anyVisible) {
+          maxVal = data[data.length - 1].s1;
+        }
+
+        const { max: yMax, step: yStep } = niceCeiling(maxVal * 1.04);
+        const xScale = (t) => margin.left + (t / state.years) * plotW;
+        const yScale = (v) => margin.top + plotH - (v / yMax) * plotH;
+
+        const svg = els.svg;
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        svg.setAttribute("width", width);
+        svg.setAttribute("height", height);
+        svg.innerHTML = "";
+
+        const defs = svgEl("defs");
+        const grad = svgEl("linearGradient", { id: "areaGrad1", x1: "0", y1: "0", x2: "0", y2: "1" });
+        grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": cssVar("--chart-1"), "stop-opacity": "0.18" }));
+        grad.appendChild(svgEl("stop", { offset: "100%", "stop-color": cssVar("--chart-1"), "stop-opacity": "0.01" }));
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        const gridColor = cssVar("--grid");
+        const axisColor = cssVar("--axis");
+        const mutedColor = cssVar("--text-muted");
+
+        // Horizontal grid lines & Y labels
+        for (let v = 0; v <= yMax + yStep * 0.001; v += yStep) {
+          const y = yScale(v);
+          svg.appendChild(svgEl("line", {
+            x1: margin.left, x2: width - margin.right,
+            y1: y, y2: y,
+            stroke: v === 0 ? axisColor : gridColor,
+            "stroke-width": v === 0 ? 1.25 : 1,
+            "stroke-dasharray": v === 0 ? "none" : "3,3"
+          }));
+
+          const label = svgEl("text", {
+            x: margin.left - 10,
+            y: y + 4,
+            "text-anchor": "end",
+            fill: mutedColor,
+            "font-size": isNarrow ? "11" : "12",
+            "font-variant-numeric": "tabular-nums"
+          });
+          label.textContent = fmtCompact(v);
+          svg.appendChild(label);
+        }
+
+        // Vertical milestone markers at Age 25 & Age 35
+        [7, 17].forEach((offset) => {
+          if (offset >= state.years) return;
+          const x = xScale(offset);
+          const color = offset === 7 ? cssVar("--chart-2") : cssVar("--chart-3");
+          svg.appendChild(svgEl("line", {
+            x1: x, x2: x,
+            y1: margin.top, y2: margin.top + plotH,
+            stroke: color,
+            "stroke-opacity": "0.28",
+            "stroke-width": 1,
+            "stroke-dasharray": "4,4"
+          }));
+          if (!isNarrow || offset === 7) {
+            const tag = svgEl("text", {
+              x: x + 4,
+              y: margin.top + 11,
+              fill: mutedColor,
+              "font-size": "10",
+              "font-weight": "500"
+            });
+            tag.textContent = `Age ${18 + offset} starts`;
+            svg.appendChild(tag);
+          }
+        });
+
+        // X axis ticks (aligned cleanly by age)
+        const xTicks = new Set([0, state.years]);
+        const tickStep = state.years > 35 ? 10 : 5;
+        for (let age = 25; age < 18 + state.years; age += tickStep) {
+          const t = age - 18;
+          if (t >= 3 && state.years - t >= 3) xTicks.add(t);
+        }
+        Array.from(xTicks).sort((a, b) => a - b).forEach((t) => {
+          const x = xScale(t);
+          svg.appendChild(svgEl("line", {
+            x1: x, x2: x,
+            y1: margin.top + plotH, y2: margin.top + plotH + 5,
+            stroke: axisColor, "stroke-width": 1
+          }));
+          const lbl = svgEl("text", {
+            x,
+            y: margin.top + plotH + 19,
+            "text-anchor": t === 0 ? "start" : (t === state.years ? "end" : "middle"),
+            fill: mutedColor,
+            "font-size": isNarrow ? "11" : "12",
+            "font-variant-numeric": "tabular-nums"
+          });
+          lbl.textContent = (isNarrow && t > 0 && t < state.years) ? `${18 + t}` : `Age ${18 + t}`;
+          svg.appendChild(lbl);
+        });
+
+        // X-axis caption
+        const xCaption = svgEl("text", {
+          x: margin.left + plotW / 2,
+          y: height - 4,
+          "text-anchor": "middle",
+          fill: mutedColor,
+          "font-size": "11"
+        });
+        xCaption.textContent = "Investor Age (Year 0 = Age 18)";
+        svg.appendChild(xCaption);
+
+        // Area fill for Age 18 if visible
+        if (state.visible.s1) {
+          const areaPts = data.map((d) => `${xScale(d.year).toFixed(2)},${yScale(d.s1).toFixed(2)}`);
+          const areaPath = `M ${xScale(0).toFixed(2)},${yScale(0).toFixed(2)} L ${areaPts.join(" L ")} L ${xScale(state.years).toFixed(2)},${yScale(0).toFixed(2)} Z`;
+          svg.appendChild(svgEl("path", { d: areaPath, fill: "url(#areaGrad1)" }));
+        }
+
+        // Draw series lines (amber, blue, then emerald on top)
+        [SERIES[2], SERIES[1], SERIES[0]].forEach((s) => {
+          if (!state.visible[s.key]) return;
+          const color = cssVar(s.colorVar);
+          const pts = data.map((d, i) => `${i === 0 ? "M" : "L"} ${xScale(d.year).toFixed(2)},${yScale(d[s.key]).toFixed(2)}`).join(" ");
+          svg.appendChild(svgEl("path", {
+            d: pts,
+            fill: "none",
+            stroke: color,
+            "stroke-width": s.key === "s1" ? 2.8 : 2.35,
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round"
+          }));
+
+          // End marker dot
+          const last = data[data.length - 1];
+          svg.appendChild(svgEl("circle", {
+            cx: xScale(last.year),
+            cy: yScale(last[s.key]),
+            r: 4.2,
+            fill: color,
+            stroke: cssVar("--surface"),
+            "stroke-width": 2
+          }));
+        });
+
+        // Crosshair layer for hover interaction
+        const hoverLayer = svgEl("g", { id: "hoverLayer", visibility: "hidden" });
+        hoverLayer.appendChild(svgEl("line", {
+          id: "crosshair",
+          x1: 0, x2: 0,
+          y1: margin.top, y2: margin.top + plotH,
+          stroke: cssVar("--text-muted"),
+          "stroke-width": 1.15,
+          "stroke-dasharray": "4,3"
+        }));
+        SERIES.forEach((s) => {
+          hoverLayer.appendChild(svgEl("circle", {
+            id: "dot_" + s.key,
+            r: 5.5,
+            fill: cssVar(s.colorVar),
+            stroke: cssVar("--surface"),
+            "stroke-width": 2
+          }));
+        });
+        svg.appendChild(hoverLayer);
+
+        // Transparent overlay for mouse & touch
+        const overlay = svgEl("rect", {
+          x: margin.left, y: margin.top,
+          width: plotW, height: plotH,
+          fill: "transparent",
+          style: "cursor: crosshair"
+        });
+        svg.appendChild(overlay);
+
+        latestLayout = { width, height, margin, plotW, plotH, xScale, yScale };
+
+        function handlePointer(evt) {
+          const rect = svg.getBoundingClientRect();
+          if (evt.touches && evt.touches.length === 0) return;
+          const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+          const x = ((clientX - rect.left) / rect.width) * width;
+          const frac = Math.max(0, Math.min(1, (x - margin.left) / plotW));
+          const year = Math.round(frac * state.years);
+          state.hoverYear = year;
+          updateHover();
+        }
+
+        overlay.addEventListener("mousemove", handlePointer);
+        overlay.addEventListener("touchstart", handlePointer, { passive: true });
+        overlay.addEventListener("touchmove", handlePointer, { passive: true });
+        overlay.addEventListener("mouseleave", () => {
+          state.hoverYear = null;
+          updateHover();
+        });
+
+
+        updateHover();
+      }
+
+      function updateHover() {
+        const hoverLayer = document.getElementById("hoverLayer");
+        if (!hoverLayer || !latestLayout || state.hoverYear === null || state.hoverYear > state.years) {
+          if (hoverLayer) hoverLayer.setAttribute("visibility", "hidden");
+          els.tooltip.classList.remove("visible");
+          return;
+        }
+
+        const d = latestData[state.hoverYear];
+        const x = latestLayout.xScale(d.year);
+        hoverLayer.setAttribute("visibility", "visible");
+
+        const crosshair = document.getElementById("crosshair");
+        crosshair.setAttribute("x1", x);
+        crosshair.setAttribute("x2", x);
+
+        let html = `<div class="tooltip-header">Age ${d.age}<span>Year ${d.year}</span></div>`;
+        SERIES.forEach((s) => {
+          const dot = document.getElementById("dot_" + s.key);
+          if (!state.visible[s.key]) {
+            dot.setAttribute("visibility", "hidden");
+            return;
+          }
+          dot.setAttribute("visibility", "visible");
+          dot.setAttribute("cx", x);
+          dot.setAttribute("cy", latestLayout.yScale(d[s.key]));
+          const color = cssVar(s.colorVar);
+          html += `
+            <div class="tooltip-row">
+              <span class="tooltip-dot" style="background:${color}"></span>
+              <span>${s.label}</span>
+              <span class="tooltip-val">${fmtFull.format(d[s.key])}</span>
+              <span class="tooltip-meta">Contrib: ${fmtWhole.format(d[s.key + "_contrib"])} · Growth: ${fmtWhole.format(d[s.key + "_growth"])}</span>
+            </div>`;
+        });
+
+        els.tooltip.innerHTML = html;
+        els.tooltip.classList.add("visible");
+
+        const wrapperW = els.chartWrapper.clientWidth || latestLayout.width;
+        const scale = wrapperW / latestLayout.width;
+        const pxX = x * scale;
+        const tipW = els.tooltip.offsetWidth || 225;
+        const placeLeft = pxX > wrapperW * 0.58;
+        const left = placeLeft
+          ? Math.max(8, pxX - tipW - 14)
+          : Math.min(wrapperW - tipW - 8, pxX + 14);
+        els.tooltip.style.transform = `translate(${Math.round(left)}px, 12px)`;
+      }
+
+      function renderTable(data) {
+        if (!els.tableSection.classList.contains("open")) return;
+        els.tableBody.innerHTML = data.map((d) => `
+          <tr>
+            <td>${d.age}</td>
+            <td>${d.year}</td>
+            <td>${fmtWhole.format(d.s1_contrib)}</td>
+            <td>${fmtFull.format(d.s1)}</td>
+            <td>${fmtWhole.format(d.s2_contrib)}</td>
+            <td>${fmtFull.format(d.s2)}</td>
+            <td>${fmtWhole.format(d.s3_contrib)}</td>
+            <td>${fmtFull.format(d.s3)}</td>
+          </tr>
+        `).join("");
+      }
+
+      function syncControls() {
+        els.monthlySlider.value = state.monthly;
+        els.rateSlider.value = state.rate;
+        els.yearsSlider.value = state.years;
+
+        els.monthlyVal.textContent = fmtWhole.format(state.monthly);
+        els.rateVal.textContent = state.rate.toFixed(1) + "%";
+        els.yearsVal.textContent = `${state.years} yrs (Age ${18 + state.years})`;
+
+        updateSliderTrack(els.monthlySlider);
+        updateSliderTrack(els.rateSlider);
+        updateSliderTrack(els.yearsSlider);
+
+        els.presetBtns.forEach((btn) => {
+          btn.classList.toggle("active", Number(btn.dataset.rate) === state.rate);
+        });
+
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        els.themeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
+      }
+
+      function updateHash() {
+        try {
+          const newHash = `#m=${state.monthly}&r=${state.rate}&y=${state.years}`;
+          if (window.location.hash !== newHash) {
+            history.replaceState(null, "", newHash);
+          }
+        } catch (_) {
+          // Ignore if browser blocks replaceState on restricted schemes
+        }
+      }
+
+      function renderAll() {
+        syncControls();
+        latestData = computeDataset();
+        updateKPIs(latestData[latestData.length - 1]);
+        renderChart(latestData);
+        renderTable(latestData);
+        updateHash();
+      }
+
+      // Bind sliders
+      els.monthlySlider.addEventListener("input", (e) => {
+        state.monthly = Number(e.target.value);
+        renderAll();
+      });
+      els.rateSlider.addEventListener("input", (e) => {
+        state.rate = Number(e.target.value);
+        renderAll();
+      });
+      els.yearsSlider.addEventListener("input", (e) => {
+        state.years = Number(e.target.value);
+        renderAll();
+      });
+
+      // Presets
+      els.presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.rate = Number(btn.dataset.rate);
+          renderAll();
+        });
+      });
+
+      // Legend toggles (keep at least one series visible)
+      els.legendBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.series;
+          const visibleCount = Object.values(state.visible).filter(Boolean).length;
+          if (state.visible[key] && visibleCount === 1) return;
+          state.visible[key] = !state.visible[key];
+          btn.classList.toggle("hidden-series", !state.visible[key]);
+          btn.setAttribute("aria-pressed", String(state.visible[key]));
+          renderAll();
+        });
+      });
+
+      // Reset button
+      els.resetBtn.addEventListener("click", () => {
+        state.monthly = DEFAULTS.monthly;
+        state.rate = DEFAULTS.rate;
+        state.years = DEFAULTS.years;
+        state.visible = { s1: true, s2: true, s3: true };
+        els.legendBtns.forEach((btn) => {
+          btn.classList.remove("hidden-series");
+          btn.setAttribute("aria-pressed", "true");
+        });
+        renderAll();
+        showToast("Reset to default assumptions");
+      });
+
+      // Theme toggle
+      els.themeToggle.addEventListener("click", () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        if (isDark) document.documentElement.removeAttribute("data-theme");
+        else document.documentElement.setAttribute("data-theme", "dark");
+        renderAll();
+      });
+
+      // Copy link button
+      els.copyLinkBtn.addEventListener("click", async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+          showToast("Link copied with current slider values");
+        } catch (_) {
+          const tmp = document.createElement("input");
+          tmp.value = url;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand("copy");
+          document.body.removeChild(tmp);
+          showToast("Link copied with current slider values");
+        }
+      });
+
+      // Download CSV reflecting current slider state
+      els.downloadCsvBtn.addEventListener("click", () => {
+        const header = [
+          "Age",
+          "Year",
+          "Monthly Contribution",
+          "Annual Return (%)",
+          "Age 18 Cumulative Contributions",
+          "Age 18 Balance",
+          "Age 18 Growth",
+          "Age 25 Cumulative Contributions",
+          "Age 25 Balance",
+          "Age 25 Growth",
+          "Age 35 Cumulative Contributions",
+          "Age 35 Balance",
+          "Age 35 Growth"
+        ];
+        const lines = [header.join(",")];
+        latestData.forEach((d) => {
+          lines.push([
+            d.age,
+            d.year,
+            state.monthly,
+            state.rate.toFixed(1),
+            d.s1_contrib.toFixed(2),
+            d.s1.toFixed(2),
+            d.s1_growth.toFixed(2),
+            d.s2_contrib.toFixed(2),
+            d.s2.toFixed(2),
+            d.s2_growth.toFixed(2),
+            d.s3_contrib.toFixed(2),
+            d.s3.toFixed(2),
+            d.s3_growth.toFixed(2)
+          ].join(","));
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `wealth_comparison_${state.monthly}mo_${state.rate}pct_age${18 + state.years}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("CSV downloaded for current scenario");
+      });
+
+      // Table toggle
+      els.toggleTableBtn.addEventListener("click", () => {
+        const open = els.tableSection.classList.toggle("open");
+        els.toggleTableBtn.setAttribute("aria-expanded", String(open));
+        els.toggleTableBtn.textContent = open ? "Hide Yearly Table" : "Show Yearly Table";
+        if (open) renderTable(latestData);
+      });
+
+      // Print / PDF
+      els.printBtn.addEventListener("click", () => window.print());
+
+      // Hide tooltip gracefully after touch ends (attached once)
+      els.svg.addEventListener("touchend", () => {
+        setTimeout(() => {
+          state.hoverYear = null;
+          updateHover();
+        }, 1200);
+      });
+
+      // Responsive redraw (only when width actually changes)
+      if (typeof ResizeObserver !== "undefined") {
+        const ro = new ResizeObserver((entries) => {
+          const w = Math.round(entries[0].contentRect.width);
+          if (w > 0 && w !== lastWrapperWidth && latestData.length) {
+            lastWrapperWidth = w;
+            renderChart(latestData);
+          }
+        });
+        ro.observe(els.chartWrapper);
+      } else {
+        window.addEventListener("resize", () => {
+          const w = Math.round(els.chartWrapper.clientWidth);
+          if (w > 0 && w !== lastWrapperWidth && latestData.length) {
+            lastWrapperWidth = w;
+            renderChart(latestData);
+          }
+        });
+      }
+
+      loadHashParams();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+wealth_comparison_sliders.html
+Displaying wealth_comparison_sliders.html.
